@@ -82,7 +82,7 @@ public class ShopController : ControllerBase
         try
         {
             _shopService.AddShop(req);
-            return StatusCode(201, "Product_Added_On_Success");
+            return StatusCode(201, "Shop_Added_On_Success");
         }
         catch (Exception ex)
         {
