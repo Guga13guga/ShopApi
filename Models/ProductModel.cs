@@ -16,4 +16,12 @@ public class ProductModel
     public decimal Price { get; set; }
 
     public string? InternalNote { get; set; }
+
+    [StringLength(3)]
+    public string? Currency { get; set; }
+
+    [ForeignKey("Shop")]
+    public int? ShopId { get; set; }
+
+    public ShopModel Shop { get; set; }
 }

@@ -26,6 +26,7 @@ public class ProductService : IProductService
         {
             Name = product.Name,
             Price = product.Price,
+            Currency = product.Currency,
             InternalNote = "new product created"
         };
 
@@ -49,7 +50,8 @@ public class ProductService : IProductService
         {
             Name = p.Name,
             Price = p.Price,
-            Id = p.Id
+            Id = p.Id,
+            Currency = p.Currency
         }).ToList();
     }
 
@@ -65,7 +67,8 @@ public class ProductService : IProductService
         {
             Name = sepecifyProduct.Name,
             Price = sepecifyProduct.Price,
-            Id = sepecifyProduct.Id
+            Id = sepecifyProduct.Id,
+            Currency = sepecifyProduct.Currency
         };
     }
 
@@ -79,6 +82,7 @@ public class ProductService : IProductService
 
         existingProduct.Name = product.Name;
         existingProduct.Price = product.Price;
+        existingProduct.Currency = product.Currency;
         _db.SaveChanges();
     }
 }
