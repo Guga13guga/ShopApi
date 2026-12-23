@@ -10,29 +10,35 @@ builder.Services.AddSwaggerGen();
 builder.Services.AddScoped<IProductService, ProductService>();
 builder.Services.AddScoped<IShopService, ShopService>();
 
-builder.Services.AddDbContext<ShopDbContext>(ser =>
+if (builder.Environment.IsProduction())
 {
-    ser.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection"));
-});
+    builder.Services.AddDbContext<ShopDbContext>(ser =>
+    {
+        ser.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection"));
+    });
+}
+else
+{
+    builder.Services.AddDbContext<ShopDbContext>(ser =>
+    {
+        ser.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
+    });
+}
 
 var app = builder.Build();
 
-// Apply pending EF Core migrations on startup.
-using (var scope = app.Services.CreateScope())
+if(app.Environment.IsProduction())
 {
-    var db = scope.ServiceProvider.GetRequiredService<ShopDbContext>();
-    await db.Database.MigrateAsync();
+    using (var scope = app.Services.CreateScope())
+    {
+        var db = scope.ServiceProvider.GetRequiredService<ShopDbContext>();
+        await db.Database.MigrateAsync();
+    }
 }
-//if (app.Environment.IsDevelopment())
-//{
-    app.UseSwagger();
-    app.UseSwaggerUI();
-//}
 
+app.UseSwagger();
+app.UseSwaggerUI();
 app.UseHttpsRedirection();
-
 app.UseAuthorization();
-
 app.MapControllers();
-
 app.Run();
