@@ -12,10 +12,17 @@ builder.Services.AddScoped<IShopService, ShopService>();
 
 builder.Services.AddDbContext<ShopDbContext>(ser =>
 {
-    ser.UseSqlServer("Data Source=GUGA;Database = ShopDb;Integrated Security=True;Persist Security Info=False;Pooling=False;MultipleActiveResultSets=False;Encrypt=True;TrustServerCertificate=True;Application Name=\"SQL Server Management Studio\";Command Timeout=0");
+    ser.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection"));
 });
 
 var app = builder.Build();
+
+// Apply pending EF Core migrations on startup.
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<ShopDbContext>();
+    await db.Database.MigrateAsync();
+}
 //if (app.Environment.IsDevelopment())
 //{
     app.UseSwagger();
